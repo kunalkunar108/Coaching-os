@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Building2, Users, GraduationCap, ShieldCheck, Activity, ArrowUpRight, CircleAlert } from "lucide-react";
+import { Building2, Users, GraduationCap, ShieldCheck, Activity, CircleAlert } from "lucide-react";
+import SignOutButton from "@/components/sign-out-button";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function SuperAdminPage() {
   ];
 
   return <main className="min-h-screen bg-[#f5f7fb] text-[#17243a]">
-    <header className="border-b border-[#e7ecf3] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#172d55] text-white"><ShieldCheck size={21}/></div><div><div className="font-bold tracking-tight">CoachingOS</div><div className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#8995a7]">Platform control center</div></div></div><div className="text-right"><div className="text-xs font-semibold">Super Admin</div><div className="text-[11px] text-[#8995a7]">{user.email}</div></div></div></header>
+    <header className="border-b border-[#e7ecf3] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#172d55] text-white"><ShieldCheck size={21}/></div><div><div className="font-bold tracking-tight">CoachingOS</div><div className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#8995a7]">Platform control center</div></div></div><div className="flex items-center gap-3"><div className="text-right"><div className="text-xs font-semibold">Super Admin</div><div className="text-[11px] text-[#8995a7]">{user.email}</div></div><SignOutButton /></div></div></header>
     <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs font-semibold uppercase tracking-[.14em] text-[#3568e8]">Platform administration</div><h1 className="mt-2 text-3xl font-bold tracking-tight">Overview</h1><p className="mt-2 text-sm text-[#7b8799]">Monitor CoachingOS institutes and platform-wide usage.</p></div><div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><Activity size={14}/> Admin access verified</div></div>
       <section className="mt-8 grid gap-4 md:grid-cols-3">{stats.map(({label,value,icon:Icon,note})=><div key={label} className="rounded-2xl border border-[#e7ecf3] bg-white p-5"><div className="flex items-center justify-between"><span className="text-sm text-[#718096]">{label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#edf3ff] text-[#3568e8]"><Icon size={18}/></span></div><div className="mt-4 text-3xl font-bold tabular-nums">{value.toLocaleString("en-IN")}</div><div className="mt-1 text-xs text-[#9aa5b5]">{note}</div></div>)}</section>
