@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
@@ -9,6 +10,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -22,7 +25,7 @@ export default function SignupPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(), password,
-        options: { data: { full_name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+        options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin + "/auth/callback?next=/" },
       });
       if (error) throw error;
       setSubmitted(true);
@@ -39,8 +42,22 @@ export default function SignupPage() {
       <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <label className="block text-sm font-medium text-[#344258]">Full name<input required value={name} onChange={e=>setName(e.target.value)} autoComplete="name" className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="Your name"/></label>
         <label className="block text-sm font-medium text-[#344258]">Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="you@example.com"/></label>
-        <label className="block text-sm font-medium text-[#344258]">Password<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="At least 8 characters"/></label>
-        <label className="block text-sm font-medium text-[#344258]">Confirm password<input type="password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="Enter password again"/></label>
+        <label className="block text-sm font-medium text-[#344258]">Password
+          <span className="relative mt-2 block">
+            <input type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" className="w-full rounded-xl border border-[#dfe5ee] px-4 py-3 pr-12 text-sm outline-none focus:border-[#3568e8]" placeholder="At least 8 characters"/>
+            <button type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex items-center px-3 text-[#738096] hover:text-[#344258] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#3568e8]">
+              {showPassword ? <EyeOff size={19} aria-hidden="true"/> : <Eye size={19} aria-hidden="true"/>}
+            </button>
+          </span>
+        </label>
+        <label className="block text-sm font-medium text-[#344258]">Confirm password
+          <span className="relative mt-2 block">
+            <input type={showConfirmPassword ? "text" : "password"} required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" className="w-full rounded-xl border border-[#dfe5ee] px-4 py-3 pr-12 text-sm outline-none focus:border-[#3568e8]" placeholder="Enter password again"/>
+            <button type="button" onClick={()=>setShowConfirmPassword(value=>!value)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword} className="absolute inset-y-0 right-0 flex items-center px-3 text-[#738096] hover:text-[#344258] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#3568e8]">
+              {showConfirmPassword ? <EyeOff size={19} aria-hidden="true"/> : <Eye size={19} aria-hidden="true"/>}
+            </button>
+          </span>
+        </label>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button disabled={loading} className="w-full rounded-xl bg-[#3568e8] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading?"Creating account…":"Create account"}</button>
       </form>
