@@ -9,7 +9,15 @@ function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 }
 
-const workspaceNav = [\n  { label: "Admissions", icon: Users },\n  { label: "Students", icon: Users },\n  { label: "Courses & batches", icon: BookOpen },\n  { label: "Attendance", icon: CalendarCheck },\n  { label: "Fees & payments", icon: CreditCard },\n];\n\nfunction getIndiaDate() {
+const workspaceNav = [
+  { label: "Admissions", icon: Users },
+  { label: "Students", icon: Users },
+  { label: "Courses & batches", icon: BookOpen },
+  { label: "Attendance", icon: CalendarCheck },
+  { label: "Fees & payments", icon: CreditCard },
+];
+
+function getIndiaDate() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
