@@ -164,6 +164,36 @@ insert into public.roles(institute_id, role_key, name, description, is_system) v
   (null, 'receptionist', 'Receptionist', 'Front desk and admission support', true)
 on conflict do nothing;
 
+-- Default global-role permissions. Institute-specific custom roles can be
+-- configured later through server-side administrative workflows.
+insert into public.role_permissions(role_id, institute_id, permission_key)
+select r.id, r.institute_id, p.permission_key
+from public.roles r
+cross join public.permissions p
+where r.institute_id is null
+  and (
+    r.role_key in ('owner', 'admin')
+    or (r.role_key = 'branch_manager' and p.permission_key in (
+      'branches.read', 'students.read', 'students.manage',
+      'academics.read', 'academics.manage', 'attendance.read',
+      'attendance.manage', 'reports.read'
+    ))
+    or (r.role_key = 'accountant' and p.permission_key in (
+      'fees.read', 'fees.manage', 'reports.read'
+    ))
+    or (r.role_key = 'admission_manager' and p.permission_key in (
+      'students.read', 'students.manage', 'academics.read', 'reports.read'
+    ))
+    or (r.role_key = 'teacher' and p.permission_key in (
+      'students.read', 'academics.read', 'attendance.read',
+      'attendance.manage'
+    ))
+    or (r.role_key = 'receptionist' and p.permission_key in (
+      'students.read', 'students.manage', 'fees.read'
+    ))
+  )
+on conflict (role_id, permission_key) do nothing;
+
 -- Keep authorization helpers outside exposed schemas. SECURITY DEFINER is narrowly
 -- scoped, has an empty search_path, and is executable only by authenticated callers.
 create or replace function private.is_platform_admin()
