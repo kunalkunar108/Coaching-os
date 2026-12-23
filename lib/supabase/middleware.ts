@@ -14,12 +14,31 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        headers?.forEach?.((value, key) => response.headers.set(key, value));
+        headers?.forEach((value, name) => response.headers.set(name, value));
       },
     },
   });
 
-  // Refresh and validate the session cookie on matched requests.
-  await supabase.auth.getUser();
+  const { data: { claims } } = await supabase.auth.getClaims();
+  const pathname = request.nextUrl.pathname;
+  const isPublicRoute =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/auth/callback";
+
+  if (!claims && !isPublicRoute) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/login";
+    destination.search = "";
+    return NextResponse.redirect(destination);
+  }
+
+  if (claims && (pathname === "/login" || pathname === "/signup")) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/";
+    destination.search = "";
+    return NextResponse.redirect(destination);
+  }
+
   return response;
 }
