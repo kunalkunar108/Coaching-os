@@ -1,3 +1,5 @@
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, CalendarDays, CheckCircle2, ChevronDown, CircleHelp, CreditCard, GraduationCap, LayoutDashboard, MoreHorizontal, Plus, Search, Settings2, Users, Wallet } from "lucide-react";
 
 const nav = [
@@ -16,7 +18,11 @@ const stats = [
   { label: "Attendance today", value: "91.4%", change: "-1.6%", note: "vs. yesterday", icon: Activity, positive: false },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: isPlatformAdmin, error: adminCheckError } = await supabase.rpc("is_platform_admin");
+  if (adminCheckError) redirect("/login?error=access-check");
+  if (isPlatformAdmin) redirect("/super-admin");
   return <main className="min-h-screen lg:flex">
     <aside className="hidden w-[252px] shrink-0 flex-col border-r border-[#e8edf3] bg-white px-5 py-6 lg:flex">
       <div className="mb-10 flex items-center gap-3 px-2"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#172d55] text-white"><GraduationCap size={22}/></div><div><div className="text-[17px] font-bold tracking-tight">CoachingOS</div><div className="text-[11px] text-[#8995a7]">INSTITUTE MANAGEMENT</div></div></div>
