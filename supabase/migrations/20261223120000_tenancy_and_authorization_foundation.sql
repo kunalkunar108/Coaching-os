@@ -106,7 +106,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 declare
   role_institute_id uuid;
 begin
@@ -119,7 +119,7 @@ begin
 
   return new;
 end;
-$;
+$function$;
 revoke all on function private.validate_role_permission_scope() from public, anon, authenticated;
 create trigger role_permissions_validate_scope
   before insert or update of role_id, institute_id on public.role_permissions
@@ -143,7 +143,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 declare
   role_institute_id uuid;
 begin
@@ -160,7 +160,7 @@ begin
 
   return new;
 end;
-$;
+$function$;
 revoke all on function private.validate_member_role_scope() from public, anon, authenticated;
 create trigger member_roles_validate_scope
   before insert or update of role_id, institute_id on public.member_roles
@@ -252,14 +252,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $$
+as $function$
   select
     (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.platform_admins pa
       where pa.user_id = (select auth.uid())
     );
-$$;
+$function$;
 
 create or replace function private.is_institute_member(target_institute_id uuid)
 returns boolean
@@ -267,14 +267,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $$
+as $function$
   select exists (
     select 1 from public.institute_members im
     where im.institute_id = target_institute_id
       and im.user_id = (select auth.uid())
       and im.status = 'active'
   );
-$$;
+$function$;
 
 create or replace function private.has_institute_permission(
   target_institute_id uuid,
@@ -285,7 +285,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $$
+as $function$
   select exists (
     select 1
     from public.institute_members im
@@ -299,7 +299,7 @@ as $$
       and im.status = 'active'
       and rp.permission_key = required_permission
   );
-$$;
+$function$;
 
 revoke all on function private.is_platform_admin() from public, anon;
 revoke all on function private.is_institute_member(uuid) from public, anon;
@@ -316,14 +316,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $function$
 begin
   insert into public.profiles(id, full_name)
   values (new.id, nullif(new.raw_user_meta_data ->> 'full_name', ''))
   on conflict (id) do nothing;
   return new;
 end;
-$$;
+$function$;
 revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
 create trigger on_auth_user_created
   after insert on auth.users
