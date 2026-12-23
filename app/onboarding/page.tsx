@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, MapPin, Phone, Mail, ArrowRight, GraduationCap } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import SignOutButton from "@/components/sign-out-button";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -47,6 +48,7 @@ export default function OnboardingPage() {
         <div className="mb-8 flex items-center gap-3">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#172d55] text-white"><GraduationCap size={23}/></div>
           <div><div className="text-lg font-bold">CoachingOS</div><div className="text-[11px] tracking-wide text-[#8995a7]">INSTITUTE MANAGEMENT</div></div>
+          <div className="ml-auto"><SignOutButton /></div>
         </div>
         <div className="mb-6 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf3ff] text-[#3568e8]"><Building2 size={21}/></div>
         <h1 className="text-2xl font-bold tracking-tight text-[#17243b]">Set up your institute</h1>
