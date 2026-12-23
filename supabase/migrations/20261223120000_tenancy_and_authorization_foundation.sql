@@ -94,14 +94,36 @@ create table public.permissions (
 );
 
 create table public.role_permissions (
-  role_id uuid not null,
-  institute_id uuid,
+  role_id uuid not null references public.roles(id) on delete cascade,
+  institute_id uuid references public.institutes(id) on delete cascade,
   permission_key text not null references public.permissions(permission_key) on delete restrict,
   created_at timestamptz not null default now(),
-  primary key (role_id, permission_key),
-  foreign key (role_id, institute_id)
-    references public.roles(id, institute_id) on delete cascade
+  primary key (role_id, permission_key)
 );
+
+create or replace function private.validate_role_permission_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  role_institute_id uuid;
+begin
+  select r.institute_id into role_institute_id
+  from public.roles r where r.id = new.role_id;
+
+  if not found or role_institute_id is distinct from new.institute_id then
+    raise exception 'Role permission scope must match its role';
+  end if;
+
+  return new;
+end;
+$;
+revoke all on function private.validate_role_permission_scope() from public, anon, authenticated;
+create trigger role_permissions_validate_scope
+  before insert or update of role_id, institute_id on public.role_permissions
+  for each row execute function private.validate_role_permission_scope();
 
 create table public.member_roles (
   institute_id uuid not null,
@@ -231,10 +253,12 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1 from public.platform_admins pa
-    where pa.user_id = (select auth.uid())
-  );
+  select
+    (select auth.jwt() ->> 'aal') = 'aal2'
+    and exists (
+      select 1 from public.platform_admins pa
+      where pa.user_id = (select auth.uid())
+    );
 $$;
 
 create or replace function private.is_institute_member(target_institute_id uuid)
