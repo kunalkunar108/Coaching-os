@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +32,14 @@ export default function LoginPage() {
       <p className="mt-2 text-sm text-[#738096]">Sign in to continue to your institute workspace.</p>
       <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <label className="block text-sm font-medium text-[#344258]">Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="you@example.com"/></label>
-        <label className="block text-sm font-medium text-[#344258]">Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dfe5ee] px-4 py-3 text-sm outline-none focus:border-[#3568e8]" placeholder="Your password"/></label>
+        <label className="block text-sm font-medium text-[#344258]">Password
+          <span className="relative mt-2 block">
+            <input type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-xl border border-[#dfe5ee] px-4 py-3 pr-12 text-sm outline-none focus:border-[#3568e8]" placeholder="Your password"/>
+            <button type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex items-center px-3 text-[#738096] hover:text-[#344258] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#3568e8]">
+              {showPassword ? <EyeOff size={19} aria-hidden="true"/> : <Eye size={19} aria-hidden="true"/>}
+            </button>
+          </span>
+        </label>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button disabled={loading} className="w-full rounded-xl bg-[#3568e8] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading?"Signing in…":"Sign in"}</button>
       </form>
