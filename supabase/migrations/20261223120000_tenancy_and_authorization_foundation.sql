@@ -210,8 +210,8 @@ as $$
     join public.member_roles mr
       on mr.member_id = im.id and mr.institute_id = im.institute_id
     join public.role_permissions rp
-      on rp.role_id = mr.role_id and rp.institute_id is not distinct from
-        (select r.institute_id from public.roles r where r.id = mr.role_id)
+      on rp.role_id = mr.role_id
+     and (rp.institute_id is null or rp.institute_id = im.institute_id)
     where im.institute_id = target_institute_id
       and im.user_id = (select auth.uid())
       and im.status = 'active'
