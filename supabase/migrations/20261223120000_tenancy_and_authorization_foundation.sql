@@ -106,15 +106,43 @@ create table public.role_permissions (
 create table public.member_roles (
   institute_id uuid not null,
   member_id uuid not null,
-  role_id uuid not null,
+  role_id uuid not null references public.roles(id) on delete cascade,
   assigned_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   primary key (member_id, role_id),
   foreign key (member_id, institute_id)
-    references public.institute_members(id, institute_id) on delete cascade,
-  foreign key (role_id, institute_id)
-    references public.roles(id, institute_id) on delete cascade
+    references public.institute_members(id, institute_id) on delete cascade
 );
+
+-- Global system roles can be assigned in any institute; institute-custom roles
+-- can only be assigned inside the institute that owns the role.
+create or replace function private.validate_member_role_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  role_institute_id uuid;
+begin
+  select r.institute_id into role_institute_id
+  from public.roles r where r.id = new.role_id;
+
+  if not found then
+    raise exception 'Role does not exist';
+  end if;
+
+  if role_institute_id is not null and role_institute_id <> new.institute_id then
+    raise exception 'Role belongs to a different institute';
+  end if;
+
+  return new;
+end;
+$;
+revoke all on function private.validate_member_role_scope() from public, anon, authenticated;
+create trigger member_roles_validate_scope
+  before insert or update of role_id, institute_id on public.member_roles
+  for each row execute function private.validate_member_role_scope();
 
 create table public.audit_logs (
   id bigint generated always as identity primary key,
