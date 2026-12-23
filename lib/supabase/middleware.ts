@@ -18,7 +18,8 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data: { claims } } = await supabase.auth.getClaims();
+  const { data: claimsData, error } = await supabase.auth.getClaims();
+  const claims = error ? null : claimsData?.claims;
   const pathname = request.nextUrl.pathname;
   const isPublicRoute =
     pathname === "/login" ||
