@@ -108,7 +108,7 @@ export default function CoursesManager({
 
     const result = editingId
       ? await supabase.from("courses").update(payload).eq("id", editingId).eq("institute_id", instituteId).select("id,name,code,description,duration_months,fee_amount,is_active,created_at").maybeSingle()
-      : await supabase.from("courses").insert(payload).select("id").maybeSingle();
+      : await supabase.from("courses").insert(payload).select("id,name,code,description,duration_months,fee_amount,is_active,created_at").maybeSingle();
 
     if (result.error) {
       setError(result.error.code === "23505"
