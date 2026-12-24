@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -10,13 +10,14 @@ export default function StudentForm({ instituteId }: { instituteId: string }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
     event.preventDefault();
     setSaving(true);
     setError("");
     setSuccess("");
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(form);
     const payload = {
       institute_id: instituteId,
       admission_no: String(formData.get("admission_no") || "").trim(),
@@ -45,7 +46,7 @@ export default function StudentForm({ instituteId }: { instituteId: string }) {
       return;
     }
 
-    event.currentTarget.reset();
+    form.reset();
     setSuccess("Student added successfully.");
     setSaving(false);
     router.refresh();
