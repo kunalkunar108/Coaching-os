@@ -55,6 +55,7 @@ export default async function Home() {
     instituteResult,
     studentsResult,
     batchesResult,
+    coursesResult,
     teachersResult,
     paymentsResult,
     attendanceResult,
@@ -64,6 +65,7 @@ export default async function Home() {
     supabase.from("institutes").select("name").eq("id", instituteId).maybeSingle(),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("institute_id", instituteId),
     supabase.from("batches").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("status", "active"),
+    supabase.from("courses").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("is_active", true),
     supabase.from("teachers").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("status", "active"),
     supabase.from("payments").select("amount").eq("institute_id", instituteId).gte("paid_at", monthStartISO),
     supabase.from("attendance").select("status").eq("institute_id", instituteId).eq("attendance_date", today),
@@ -79,12 +81,13 @@ export default async function Home() {
 
   const stats = [
     { label: "Total students", value: studentsResult.error ? "—" : (studentsResult.count ?? 0).toLocaleString("en-IN"), note: "All student records", icon: Users },
+    { label: "Active courses", value: coursesResult.error ? "—" : (coursesResult.count ?? 0).toLocaleString("en-IN"), note: "Available courses", icon: GraduationCap },
     { label: "Active batches", value: batchesResult.error ? "—" : (batchesResult.count ?? 0).toLocaleString("en-IN"), note: "Currently running", icon: BookOpen },
     { label: "Fees collected", value: paymentsResult.error ? "—" : formatCurrency(paymentTotal), note: "This month", icon: Wallet },
     { label: "Attendance today", value: attendanceResult.error ? "—" : attendanceRate === null ? "—" : `${attendanceRate}%`, note: attendanceResult.error ? "Could not load records" : attendanceMarked ? `${attendanceMarked} attendance records` : "No attendance marked yet", icon: Activity },
   ];
 
-  const hasLoadError = [instituteResult, studentsResult, batchesResult, teachersResult, paymentsResult, attendanceResult, recentStudentsResult, recentPaymentsResult].some((result) => result.error);
+  const hasLoadError = [instituteResult, studentsResult, batchesResult, coursesResult, teachersResult, paymentsResult, attendanceResult, recentStudentsResult, recentPaymentsResult].some((result) => result.error);
 
   return (
     <main className="min-h-screen bg-[#f5f7fb] text-[#17243a] lg:flex">
@@ -118,7 +121,7 @@ export default async function Home() {
 
           {hasLoadError && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">Some dashboard data could not be loaded. Affected figures are shown as unavailable; no sample figures are being substituted.</div>}
 
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {stats.map(({ label, value, note, icon: Icon }) => <div key={label} className="rounded-2xl border border-[#e8edf3] bg-white p-5">
               <div className="flex items-center justify-between"><span className="text-xs font-medium text-[#7b8799]">{label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f2f5fb] text-[#5d77ac]"><Icon size={17}/></span></div>
               <div className="mt-4 text-[27px] font-bold tracking-tight">{value}</div><div className="mt-1 text-[10px] text-[#a0aaba]">{note}</div>
