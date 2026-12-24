@@ -13,7 +13,7 @@ function formatCurrency(value: number) {
 const workspaceNav = [
   { label: "Admissions", icon: Users },
   { label: "Students", icon: Users, href: "/students" },
-  { label: "Courses & batches", icon: BookOpen },
+  { label: "Courses", icon: BookOpen, href: "/courses" },
   { label: "Attendance", icon: CalendarCheck },
   { label: "Fees & payments", icon: CreditCard },
 ];
