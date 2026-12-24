@@ -15,6 +15,7 @@ const workspaceNav = [
   { label: "Students", icon: Users, href: "/students" },
   { label: "Courses", icon: BookOpen, href: "/courses" },
   { label: "Batches", icon: CalendarCheck, href: "/batches" },
+  { label: "Teachers", icon: GraduationCap, href: "/teachers" },
   { label: "Attendance", icon: CalendarCheck },
   { label: "Fees & payments", icon: CreditCard },
 ];
