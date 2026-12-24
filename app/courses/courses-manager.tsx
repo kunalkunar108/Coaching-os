@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -40,7 +40,6 @@ export default function CoursesManager({
 }) {
   const router = useRouter();
   const [courses, setCourses] = useState(initialCourses);
-  useEffect(() => setCourses(initialCourses), [initialCourses]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -108,7 +107,7 @@ export default function CoursesManager({
     };
 
     const result = editingId
-      ? await supabase.from("courses").update(payload).eq("id", editingId).eq("institute_id", instituteId).select("id").maybeSingle()
+      ? await supabase.from("courses").update(payload).eq("id", editingId).eq("institute_id", instituteId).select("id,name,code,description,duration_months,fee_amount,is_active,created_at").maybeSingle()
       : await supabase.from("courses").insert(payload).select("id").maybeSingle();
 
     if (result.error) {
@@ -124,6 +123,10 @@ export default function CoursesManager({
       return;
     }
 
+    const savedCourse = result.data as Course;
+    setCourses((current) => editingId
+      ? current.map((course) => course.id === savedCourse.id ? savedCourse : course)
+      : [savedCourse, ...current]);
     setSuccess(editingId ? "Course updated successfully." : "Course created successfully.");
     setEditingId(null);
     setForm(emptyForm);
