@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -40,6 +40,7 @@ export default function CoursesManager({
 }) {
   const router = useRouter();
   const [courses, setCourses] = useState(initialCourses);
+  useEffect(() => setCourses(initialCourses), [initialCourses]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
