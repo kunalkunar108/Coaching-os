@@ -12,7 +12,7 @@ function formatCurrency(value: number) {
 
 const workspaceNav = [
   { label: "Admissions", icon: Users },
-  { label: "Students", icon: Users },
+  { label: "Students", icon: Users, href: "/students" },
   { label: "Courses & batches", icon: BookOpen },
   { label: "Attendance", icon: CalendarCheck },
   { label: "Fees & payments", icon: CreditCard },
@@ -99,7 +99,7 @@ export default async function Home() {
         <div className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-[#9aa5b5]">Workspace</div>
         <nav className="space-y-1">
           <Link href="/" className="flex items-center gap-3 rounded-xl bg-[#edf3ff] px-3 py-3 text-[13px] font-medium text-[#3568e8]"><Building2 size={17}/> Overview</Link>
-          {workspaceNav.map(({ label, icon: Icon }) => <div key={label} aria-disabled="true" className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium text-[#a0aaba]"><Icon size={17}/>{label}<span className="ml-auto text-[9px]">Soon</span></div>)}
+          {workspaceNav.map(({ label, icon: Icon, href }) => href ? <Link key={label} href={href} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium text-[#526078] transition hover:bg-[#f4f7fc] hover:text-[#3568e8]"><Icon size={17}/>{label}</Link> : <div key={label} aria-disabled="true" className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium text-[#a0aaba]"><Icon size={17}/>{label}<span className="ml-auto text-[9px]">Soon</span></div>)}
         </nav>
         <div className="mt-auto rounded-2xl bg-[#f4f7fc] p-4">
           <div className="mb-2 flex items-center gap-2 text-xs font-semibold"><Activity size={15} className="text-[#2b9b71]"/> Your workspace</div>
